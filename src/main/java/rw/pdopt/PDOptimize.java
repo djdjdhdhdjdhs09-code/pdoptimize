@@ -17,6 +17,8 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
     private Gui gui;
     private SmartView view;
     private Watch watch;
+    private MobStack stack;
+    private int stackSec;
     private int sec;
     private int clearLeft = 300;
 
@@ -48,8 +50,10 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         gui = new Gui(this);
         view = new SmartView(this);
         watch = new Watch(this);
+        stack = new MobStack(this);
         getServer().getPluginManager().registerEvents(new Spawns(this), this);
         getServer().getPluginManager().registerEvents(watch, this);
+        getServer().getPluginManager().registerEvents(stack, this);
         getCommand("pdoptimize").setExecutor(this);
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 200L, 20L);
     }
@@ -62,6 +66,7 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
     private void everySecond() {
         var cfg = getConfig();
         int every = Math.max(30, cfg.getInt("item-clear.interval-seconds", 300));
+        if (on("mob-stack") && ++stackSec % Math.max(1, cfg.getInt("mob-stack.interval-seconds", 3)) == 0) stack.tick();
         if (!on("lag-fix")) {
             clearLeft = every;
             view.restore();
