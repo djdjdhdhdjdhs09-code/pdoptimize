@@ -82,7 +82,7 @@ final class Gui {
         body.add(line("<gold>Players <white>" + Bukkit.getOnlinePlayers().size() + " <dark_gray>|</dark_gray> <gold>Entities <white>" + ents + " <dark_gray>|</dark_gray> <gold>Chunks <white>" + chunks));
         List<ActionButton> a = new ArrayList<>();
         boolean fix = pl.on("lag-fix");
-        a.add(btn("<white>Auto Fix (no mob spawn)  " + (fix ? "<green><bold>ON" : "<red><bold>OFF"), () -> {
+        a.add(btn("<white>Auto Fix (mob spawn " + (int) pl.getConfig().getDouble("lag-fix.spawn-percent", 10) + "%)  " + (fix ? "<green><bold>ON" : "<red><bold>OFF"), () -> {
             pl.toggle("lag-fix");
             open(p);
         }));
