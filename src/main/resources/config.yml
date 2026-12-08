@@ -1,11 +1,10 @@
-# PD.Optimize - every feature is a button in /pdoptimize (click = ON / OFF).
-# Auto Fix ON = everything below is ON. Auto Fix OFF = everything below is OFF.
+# PD.Optimize - one button in /pdoptimize: Auto Fix ON = everything below runs, OFF = all stops.
 
 features:
   lag-fix: true              # Auto Fix: fewer natural mobs + extra dropped items trimmed
 
 lag-fix:
-  spawn-percent: 10          # 100 = normal spawning, 25 = only 25% of natural mobs spawn
+  spawn-percent: 10          # 100 = normal spawning, 10 = only 10% of natural mobs spawn
   # Only these spawn reasons are reduced. Spawners (SPAWNER, TRIAL_SPAWNER), spawn eggs,
   # commands, breeding and other plugins are NOT touched.
   reduce-spawn-reasons:
@@ -27,3 +26,19 @@ item-clear:
   countdown-from: 10         # warning messages for the last 10 seconds, 10 ... 1
   warning: "<gold>Items will be cleared in <red><n></red> seconds!"
   done: "<green>Cleared <white><n></white> dropped items."
+
+# Lowers the view distance while the server is slow, raises it back when it recovers.
+smart-view:
+  enabled: true
+  interval-seconds: 15
+  min: 6                     # never lower than this
+  max: 0                     # 0 = the view distance the server normally has
+  low-mspt: 40.0             # slower than this -> lower the view distance by 2
+  high-mspt: 30.0            # faster than this -> raise it by 1
+
+# Tells admins about hoppers and redstone clocks that lag the server (click to teleport).
+watch:
+  enabled: true
+  interval-seconds: 10
+  redstone-per-second: 150   # redstone changes per second in one chunk
+  hoppers-per-chunk: 40
