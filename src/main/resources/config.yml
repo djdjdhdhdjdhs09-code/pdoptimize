@@ -1,4 +1,5 @@
 # PD.Optimize - every feature is a button in /pdoptimize (click = ON / OFF).
+# Auto Fix ON = everything below is ON. Auto Fix OFF = everything below is OFF.
 
 features:
   lag-fix: true              # Auto Fix: fewer natural mobs + extra dropped items trimmed
@@ -17,3 +18,12 @@ lag-fix:
   max-items-per-chunk: 60    # extra dropped items (oldest first) are removed
   low-tps: 17.0              # under this TPS the item limit is cut in half
   notify-admins: true        # tell admins what was removed
+
+# Clear all dropped items every few minutes, with a countdown in chat for every player.
+# Works only while Auto Fix is ON. Turn the item clear of other plugins off to avoid clearing twice.
+item-clear:
+  enabled: true
+  interval-seconds: 300      # every 5 minutes
+  countdown-from: 10         # warning messages for the last 10 seconds, 10 ... 1
+  warning: "<gold>Items will be cleared in <red><n></red> seconds!"
+  done: "<green>Cleared <white><n></white> dropped items."
