@@ -3,6 +3,7 @@
 features:
   lag-fix: true              # Auto Fix: fewer natural mobs + extra dropped items trimmed
   mob-stack: false           # Mob Stack: close mobs of the same kind merge into one (Zombie x5)
+  item-stack: false          # Item Stack: close dropped items of the same kind merge into one (Diamond x300)
 
 lag-fix:
   spawn-percent: 10          # 100 = normal spawning, 10 = only 10% of natural mobs spawn
@@ -51,4 +52,12 @@ mob-stack:
   radius: 6.0                # blocks
   max: 20                    # biggest stack
   include-animals: false     # false = monsters only
+  name: "<white><type> <yellow>x<n>"
+
+# Item Stack (its own button): dropped items of the same kind close together merge into one big stack.
+# Only identical items merge (same name, enchants, etc). Players still pick it up normally.
+item-stack:
+  interval-seconds: 3
+  radius: 6.0                # blocks
+  max: 500                   # biggest merged stack
   name: "<white><type> <yellow>x<n>"
