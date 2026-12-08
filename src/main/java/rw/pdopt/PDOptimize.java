@@ -3,6 +3,8 @@ package rw.pdopt;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -81,11 +83,37 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
     public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (!s.hasPermission("pdoptimize.admin")) {
             s.sendMessage(Component.text("No permission."));
+            return true;
+        }
+        String sub = a.length == 0 ? "" : a[0].toLowerCase();
+        if (sub.equals("spots")) {
+            spots(s);
+        } else if (sub.equals("tp") && a.length == 4 && s instanceof Player p) {
+            World w = Bukkit.getWorld(a[1]);
+            try {
+                int x = Integer.parseInt(a[2]), z = Integer.parseInt(a[3]);
+                if (w != null) p.teleportAsync(new Location(w, x + 0.5, w.getHighestBlockYAt(x, z) + 1, z + 0.5));
+            } catch (NumberFormatException ignored) {
+            }
         } else if (s instanceof Player p) {
             gui.open(p);
         } else {
             s.sendMessage(Component.text("Players only."));
         }
         return true;
+    }
+
+    /** /pdoptimize spots: the heaviest chunks, click one to teleport. */
+    private void spots(CommandSender s) {
+        var top = scan.top(8);
+        tell(s, top.isEmpty() ? "<green>No heavy chunks found." : "<gold>Heaviest chunks <gray>(click to teleport):");
+        int n = 1;
+        for (Scan.Spot sp : top) {
+            int x = sp.cx() * 16 + 8, z = sp.cz() * 16 + 8;
+            String col = sp.score() > 150 ? "<red>" : sp.score() > 60 ? "<yellow>" : "<green>";
+            s.sendMessage(MM.deserialize(col + "#" + n++ + " <click:run_command:'/pdoptimize tp " + sp.w().getName() + " " + x + " " + z
+                    + "'><hover:show_text:'<aqua>Click to teleport'><white>" + sp.w().getName() + " " + x + ", " + z
+                    + " <gray>(items " + sp.items() + ", mobs " + sp.mobs() + ", blocks " + sp.tiles() + ") <aqua>[Teleport]</hover></click>"));
+        }
     }
 }
