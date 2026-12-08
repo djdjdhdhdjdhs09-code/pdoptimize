@@ -1,0 +1,25 @@
+# PD.Optimize - every feature is a button in /pdoptimize (click = ON / OFF).
+
+features:
+  lag-fix: true              # Auto Fix: no natural mob spawning + extra dropped items trimmed
+
+lag-fix:
+  # Mobs of these reasons never spawn while Auto Fix is ON.
+  # Spawn eggs (SPAWNER_EGG), commands (COMMAND), breeding, building golems still work.
+  block-spawn-reasons:
+    - NATURAL
+    - CHUNK_GEN
+    - SPAWNER
+    - TRIAL_SPAWNER
+    - REINFORCEMENTS
+    - PATROL
+    - RAID
+    - VILLAGE_INVASION
+    - VILLAGE_DEFENSE
+    - NETHER_PORTAL
+    - JOCKEY
+    - TRAP
+  interval-seconds: 30       # how often extra dropped items are trimmed
+  max-items-per-chunk: 60    # extra dropped items (oldest first) are removed
+  low-tps: 17.0              # under this TPS the item limit is cut in half
+  notify-admins: true        # tell admins what was removed
