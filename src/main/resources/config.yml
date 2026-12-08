@@ -4,7 +4,7 @@ features:
   lag-fix: true              # Auto Fix: fewer natural mobs + extra dropped items trimmed
 
 lag-fix:
-  spawn-percent: 25          # 100 = normal spawning, 25 = only 25% of natural mobs spawn
+  spawn-percent: 10          # 100 = normal spawning, 25 = only 25% of natural mobs spawn
   # Only these spawn reasons are reduced. Spawners (SPAWNER, TRIAL_SPAWNER), spawn eggs,
   # commands, breeding and other plugins are NOT touched.
   reduce-spawn-reasons:
