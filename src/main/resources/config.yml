@@ -2,6 +2,7 @@
 
 features:
   lag-fix: true              # Auto Fix: fewer natural mobs + extra dropped items trimmed
+  mob-stack: false           # Mob Stack: close mobs of the same kind merge into one (Zombie x5)
 
 lag-fix:
   spawn-percent: 10          # 100 = normal spawning, 10 = only 10% of natural mobs spawn
@@ -42,3 +43,12 @@ watch:
   interval-seconds: 10
   redstone-per-second: 150   # redstone changes per second in one chunk
   hoppers-per-chunk: 40
+
+# Mob Stack (its own button): same kind of mobs close together merge into one mob with a number.
+# When a stacked mob dies, its drops and experience are multiplied by the number.
+mob-stack:
+  interval-seconds: 3
+  radius: 6.0                # blocks
+  max: 20                    # biggest stack
+  include-animals: false     # false = monsters only
+  name: "<white><type> <yellow>x<n>"
