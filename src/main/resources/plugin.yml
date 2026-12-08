@@ -6,7 +6,7 @@ description: "PD.Optimize: finds what lags the server and fixes it, with a butto
 commands:
   pdoptimize:
     description: Open the PD.Optimize menu
-    usage: /pdoptimize
+    usage: /pdoptimize [spots]
     aliases: [pdo, optimize]
 permissions:
   pdoptimize.admin:
