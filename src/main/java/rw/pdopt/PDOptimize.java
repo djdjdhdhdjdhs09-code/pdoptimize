@@ -41,13 +41,14 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         saveDefaultConfig();
         scan = new Scan(this);
         gui = new Gui(this);
+        getServer().getPluginManager().registerEvents(new Spawns(this), this);
         getCommand("pdoptimize").setExecutor(this);
         getServer().getScheduler().runTaskTimer(this, () -> {
             sec++;
             if (!on("lag-fix") || sec % Math.max(5, getConfig().getInt("lag-fix.interval-seconds", 30)) != 0) return;
-            int[] r = scan.fix();
-            if (r[0] + r[1] > 0 && getConfig().getBoolean("lag-fix.notify-admins", true)) {
-                admins("<green>Auto fix removed <white>" + r[0] + "<green> items and <white>" + r[1] + "<green> extra mobs.");
+            int r = scan.fix();
+            if (r > 0 && getConfig().getBoolean("lag-fix.notify-admins", true)) {
+                admins("<green>Auto fix removed <white>" + r + "<green> extra dropped items.");
             }
         }, 200L, 20L);
     }
@@ -63,4 +64,4 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         }
         return true;
     }
-          }
+}
