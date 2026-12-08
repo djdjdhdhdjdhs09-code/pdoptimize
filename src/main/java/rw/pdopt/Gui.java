@@ -16,7 +16,7 @@ import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The /pdoptimize menu (Dialog screen, same style as RWLogin): stats on top, one Auto Fix button, Close. */
+/** The /pdoptimize menu (Dialog screen, same style as RWLogin): stats on top, toggle buttons, Close. */
 final class Gui {
     private static final ClickCallback.Options ONCE = ClickCallback.Options.builder().uses(1).build();
     private static final String TITLE = "<gradient:#ff5555:#ffaa00><bold>PD.Optimize</bold></gradient>";
@@ -46,6 +46,16 @@ final class Gui {
         }
     }
 
+    /** A button that shows ON / OFF on itself and flips when clicked. */
+    private ActionButton toggle(Player p, String name, String feature) {
+        String state = pl.on(feature) ? "<green><bold>ON" : "<red><bold>OFF";
+        return ActionButton.create(c("<white>" + name + "  " + state), null, 200,
+                DialogAction.customClick((view, audience) -> Bukkit.getScheduler().runTask(pl, () -> {
+                    pl.toggle(feature);
+                    open(p);
+                }), ONCE));
+    }
+
     void open(Player p) {
         double tps = Math.min(20, Bukkit.getTPS()[0]);
         Runtime rt = Runtime.getRuntime();
@@ -62,15 +72,11 @@ final class Gui {
         body.add(line("<gold>TPS " + tc + String.format("%.1f", tps) + " <dark_gray>|</dark_gray> <gold>MSPT <white>" + String.format("%.1f", Bukkit.getAverageTickTime())));
         body.add(line("<gold>RAM " + rc + used + "/" + max + " MB (" + pct + "%) <dark_gray>|</dark_gray> <gold>CPU " + cpu()));
         body.add(line("<gold>Players <white>" + Bukkit.getOnlinePlayers().size() + " <dark_gray>|</dark_gray> <gold>Entities <white>" + ents + " <dark_gray>|</dark_gray> <gold>Chunks <white>" + chunks));
-        String state = pl.on("lag-fix") ? "<green><bold>ON" : "<red><bold>OFF";
-        ActionButton auto = ActionButton.create(c("<white>Auto Fix  " + state), null, 200,
-                DialogAction.customClick((view, audience) -> Bukkit.getScheduler().runTask(pl, () -> {
-                    pl.toggle("lag-fix");
-                    open(p);
-                }), ONCE));
+        ActionButton auto = toggle(p, "Auto Fix", "lag-fix");
+        ActionButton stack = toggle(p, "Mob Stack", "mob-stack");
         ActionButton close = ActionButton.create(c("<gray>Close"), null, 200, null);
         p.showDialog(Dialog.create(f -> f.empty()
                 .base(DialogBase.builder(c(TITLE)).canCloseWithEscape(true).body(body).build())
-                .type(DialogType.multiAction(List.of(auto), close, 1))));
+                .type(DialogType.multiAction(List.of(auto, stack), close, 1))));
     }
 }
