@@ -15,6 +15,8 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
     static final MiniMessage MM = MiniMessage.miniMessage();
     private Scan scan;
     private Gui gui;
+    private SmartView view;
+    private Watch watch;
     private int sec;
     private int clearLeft = 300;
 
@@ -44,9 +46,17 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         saveDefaultConfig();
         scan = new Scan(this);
         gui = new Gui(this);
+        view = new SmartView(this);
+        watch = new Watch(this);
         getServer().getPluginManager().registerEvents(new Spawns(this), this);
+        getServer().getPluginManager().registerEvents(watch, this);
         getCommand("pdoptimize").setExecutor(this);
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 200L, 20L);
+    }
+
+    @Override
+    public void onDisable() {
+        if (view != null) view.restore();
     }
 
     private void everySecond() {
@@ -54,9 +64,14 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         int every = Math.max(30, cfg.getInt("item-clear.interval-seconds", 300));
         if (!on("lag-fix")) {
             clearLeft = every;
+            view.restore();
             return;
         }
         sec++;
+        int vi = Math.max(5, cfg.getInt("smart-view.interval-seconds", 15));
+        if (cfg.getBoolean("smart-view.enabled", true) && sec % vi == 0) view.tick();
+        int wi = Math.max(5, cfg.getInt("watch.interval-seconds", 10));
+        if (cfg.getBoolean("watch.enabled", true) && sec % wi == 0) watch.check(wi);
         if (sec % Math.max(5, cfg.getInt("lag-fix.interval-seconds", 30)) == 0) {
             int r = scan.fix();
             if (r > 0 && cfg.getBoolean("lag-fix.notify-admins", true)) {
