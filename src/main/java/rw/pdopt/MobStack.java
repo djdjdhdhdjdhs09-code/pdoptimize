@@ -45,7 +45,7 @@ final class MobStack implements Listener {
         if (e.customName() != null && !e.getPersistentDataContainer().has(key, PersistentDataType.INTEGER)) return false;
         if (e instanceof Tameable t && t.isTamed() || l.isLeashed() || e.getType() == EntityType.WITHER) return false;
         boolean animals = pl.getConfig().getBoolean("mob-stack.include-animals", false);
-        return e instanceof Monster || (animals && e instanceof Animals);
+        return e instanceof Enemy || (animals && e instanceof Animals);
     }
 
     private void label(Entity e, int n) {
