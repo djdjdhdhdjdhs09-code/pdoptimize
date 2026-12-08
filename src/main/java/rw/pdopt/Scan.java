@@ -66,4 +66,16 @@ final class Scan {
         }
         return removed;
     }
+
+    /** Removes every dropped item on the server. Returns how many were removed. */
+    int clearAll() {
+        int removed = 0;
+        for (World w : Bukkit.getWorlds()) {
+            for (Item i : w.getEntitiesByClass(Item.class)) {
+                i.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
 }
