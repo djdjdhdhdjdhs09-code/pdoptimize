@@ -74,9 +74,10 @@ final class Gui {
         body.add(line("<gold>Players <white>" + Bukkit.getOnlinePlayers().size() + " <dark_gray>|</dark_gray> <gold>Entities <white>" + ents + " <dark_gray>|</dark_gray> <gold>Chunks <white>" + chunks));
         ActionButton auto = toggle(p, "Auto Fix", "lag-fix");
         ActionButton stack = toggle(p, "Mob Stack", "mob-stack");
+        ActionButton items = toggle(p, "Item Stack", "item-stack");
         ActionButton close = ActionButton.create(c("<gray>Close"), null, 200, null);
         p.showDialog(Dialog.create(f -> f.empty()
                 .base(DialogBase.builder(c(TITLE)).canCloseWithEscape(true).body(body).build())
-                .type(DialogType.multiAction(List.of(auto, stack), close, 1))));
+                .type(DialogType.multiAction(List.of(auto, stack, items), close, 1))));
     }
 }
