@@ -1,0 +1,14 @@
+name: PDOptimize
+main: rw.pdopt.PDOptimize
+version: 1.0
+api-version: '1.21.11'
+description: "PD.Optimize: finds what lags the server and fixes it, with a button menu"
+commands:
+  pdoptimize:
+    description: Open the PD.Optimize menu
+    usage: /pdoptimize
+    aliases: [pdo, optimize]
+permissions:
+  pdoptimize.admin:
+    description: Use /pdoptimize
+    default: op
