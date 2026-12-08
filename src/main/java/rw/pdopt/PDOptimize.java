@@ -14,6 +14,7 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
     private Scan scan;
     private Gui gui;
     private int sec;
+    private int clearLeft = 300;
 
     Scan scan() {
         return scan;
@@ -43,14 +44,37 @@ public final class PDOptimize extends JavaPlugin implements CommandExecutor {
         gui = new Gui(this);
         getServer().getPluginManager().registerEvents(new Spawns(this), this);
         getCommand("pdoptimize").setExecutor(this);
-        getServer().getScheduler().runTaskTimer(this, () -> {
-            sec++;
-            if (!on("lag-fix") || sec % Math.max(5, getConfig().getInt("lag-fix.interval-seconds", 30)) != 0) return;
+        getServer().getScheduler().runTaskTimer(this, this::everySecond, 200L, 20L);
+    }
+
+    private void everySecond() {
+        var cfg = getConfig();
+        int every = Math.max(30, cfg.getInt("item-clear.interval-seconds", 300));
+        if (!on("lag-fix")) {
+            clearLeft = every;
+            return;
+        }
+        sec++;
+        if (sec % Math.max(5, cfg.getInt("lag-fix.interval-seconds", 30)) == 0) {
             int r = scan.fix();
-            if (r > 0 && getConfig().getBoolean("lag-fix.notify-admins", true)) {
+            if (r > 0 && cfg.getBoolean("lag-fix.notify-admins", true)) {
                 admins("<green>Auto fix removed <white>" + r + "<green> extra dropped items.");
             }
-        }, 200L, 20L);
+        }
+        if (!cfg.getBoolean("item-clear.enabled", true)) return;
+        if (clearLeft <= 0) clearLeft = every;
+        clearLeft--;
+        if (clearLeft >= 1 && clearLeft <= cfg.getInt("item-clear.countdown-from", 10)) {
+            broadcast(cfg.getString("item-clear.warning", "<gold>Items will be cleared in <red><n></red> seconds!")
+                    .replace("<n>", String.valueOf(clearLeft)));
+        } else if (clearLeft == 0) {
+            int n = scan.clearAll();
+            broadcast(cfg.getString("item-clear.done", "<green>Cleared <white><n></white> items.").replace("<n>", String.valueOf(n)));
+        }
+    }
+
+    void broadcast(String mini) {
+        Bukkit.broadcast(MM.deserialize(mini));
     }
 
     @Override
