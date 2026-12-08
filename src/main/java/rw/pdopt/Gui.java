@@ -60,6 +60,10 @@ final class Gui {
     }
 
     void open(Player p) {
+        open(p, null);
+    }
+
+    private void open(Player p, String note) {
         double tps = Math.min(20, Bukkit.getTPS()[0]);
         Runtime rt = Runtime.getRuntime();
         long used = (rt.totalMemory() - rt.freeMemory()) >> 20, max = rt.maxMemory() >> 20;
@@ -72,22 +76,20 @@ final class Gui {
         String tc = tps >= 19 ? "<green>" : tps >= 15 ? "<yellow>" : "<red>";
         String rc = pct < 70 ? "<green>" : pct < 90 ? "<yellow>" : "<red>";
         List<DialogBody> body = new ArrayList<>();
+        if (note != null) body.add(line(note));
         body.add(line("<gold>TPS " + tc + String.format("%.1f", tps) + " <dark_gray>|</dark_gray> <gold>MSPT <white>" + String.format("%.1f", Bukkit.getAverageTickTime())));
         body.add(line("<gold>RAM " + rc + used + "/" + max + " MB (" + pct + "%) <dark_gray>|</dark_gray> <gold>CPU " + cpu()));
         body.add(line("<gold>Players <white>" + Bukkit.getOnlinePlayers().size() + " <dark_gray>|</dark_gray> <gold>Entities <white>" + ents + " <dark_gray>|</dark_gray> <gold>Chunks <white>" + chunks));
         List<ActionButton> a = new ArrayList<>();
         boolean fix = pl.on("lag-fix");
-        a.add(btn("<white>Lag Finder + Auto Fix  " + (fix ? "<green><bold>ON" : "<red><bold>OFF"), () -> {
+        a.add(btn("<white>Auto Fix (no mob spawn)  " + (fix ? "<green><bold>ON" : "<red><bold>OFF"), () -> {
             pl.toggle("lag-fix");
-            p.sendActionBar(c(pl.on("lag-fix") ? "<green><bold>ON" : "<red><bold>OFF"));
-            pl.tell(p, "Lag Finder + Auto Fix: " + (pl.on("lag-fix") ? "<green><bold>ON" : "<red><bold>OFF"));
             open(p);
         }));
         a.add(btn("<aqua>Lag Spots (teleport)", () -> spots(p)));
         a.add(btn("<gold>Fix Now", () -> {
-            int[] r = pl.scan().fix();
-            pl.tell(p, "<green>Removed <white>" + r[0] + "<green> items and <white>" + r[1] + "<green> extra mobs.");
-            open(p);
+            int r = pl.scan().fix();
+            open(p, "<green>Removed <white>" + r + "<green> extra dropped items.");
         }));
         a.add(btn("<yellow>Refresh", () -> open(p)));
         show(p, TITLE, body, a);
@@ -111,4 +113,4 @@ final class Gui {
         a.add(btn("<gray>Back", () -> open(p)));
         show(p, TITLE, body, a);
     }
-          }
+}
